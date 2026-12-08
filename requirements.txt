@@ -1,0 +1,12 @@
+alpaca-py==0.45.0
+google-genai==3.8.0
+pandas==3.0.5
+numpy==2.5.3
+finnhub-python==2.4.30
+APScheduler==3.11.3
+fastapi==0.165.2
+uvicorn==0.54.0
+pydantic==2.13.5
+requests==2.34.2
+PyYAML==6.0.3
+tzdata==2026.6

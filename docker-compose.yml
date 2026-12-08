@@ -1,0 +1,30 @@
+x-common: &common
+  build: .
+  image: trading-desk:latest
+  env_file: .env
+  volumes:
+    - ./data:/data
+    - ./config.yaml:/app/config.yaml:ro
+  read_only: true
+  tmpfs: [/tmp]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "5"}
+
+services:
+  bot:
+    <<: *common
+    container_name: trading-desk
+    restart: unless-stopped
+
+  dashboard:
+    <<: *common
+    container_name: trading-dashboard
+    restart: unless-stopped
+    command: ["uvicorn", "bot.dashboard:app", "--host", "0.0.0.0", "--port", "8088"]
+    # Accessible seulement depuis le serveur lui-même. Pour y accéder depuis ton téléphone/PC :
+    # "sudo tailscale serve --bg 8088" (visible uniquement sur ton réseau Tailscale).
+    ports:
+      - "127.0.0.1:8088:8088"

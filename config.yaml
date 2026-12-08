@@ -1,0 +1,70 @@
+# Réglages du bot. Les clés secrètes sont dans .env, jamais ici.
+
+llm:
+  # Modèles Gemini gratuits (vérifiés déc. 2026). "rpd"/"rpm" = quotas gratuits estimés :
+  # remplace-les par ceux affichés sur aistudio.google.com/rate-limit pour ton projet.
+  strong:  [gemini-3.8-flash, gemini-3.6-flash]          # gérant + stratège macro
+  cheap:   [gemini-3.5-flash-lite, gemini-3.1-flash-lite] # news, événements, débat, contrôle
+  deep:    [gemini-4-hydrogen, gemini-3.8-flash]          # bilan du soir (réflexion)
+  quotas:
+    gemini-3.8-flash:      {rpd: 20,  rpm: 5}
+    gemini-3.6-flash:      {rpd: 20,  rpm: 5}
+    gemini-4-hydrogen:     {rpd: 20,  rpm: 5}
+    gemini-3.5-flash-lite: {rpd: 500, rpm: 10}
+    gemini-3.1-flash-lite: {rpd: 500, rpm: 10}
+  budget_fraction: 0.70   # on n'utilise jamais plus de 70 % d'un quota
+
+signals:
+  weights:                # poids du score quantitatif (fixes, l'IA ne les modifie pas)
+    mom_12_1_volscaled: 0.30
+    resid_rs_60d: 0.20
+    reversal_5d_uptrend: 0.15
+    earnings_surprise: 0.15
+    intraday_rvol_vwap: 0.10
+    rs_sector_20d: 0.10
+  shortlist_size: 8       # nombre de candidats envoyés aux agents IA
+  min_price: 10
+  min_adv_usd: 200000000  # volume moyen quotidien minimum : 200 M$
+  max_atr_pct: 0.06
+
+risk:
+  risk_per_trade: 0.005   # 0,5 % du capital risqué par trade (distance au stop)
+  stop_atr: 2.5
+  max_position_pct: 0.10
+  max_etf_position_pct: 0.15
+  max_positions: 10
+  max_sector_pct: 0.25
+  pair_corr_threshold: 0.80
+  pair_cluster_cap: 0.20
+  max_open_risk_pct: 0.04
+  max_portfolio_vol: 0.12
+  max_new_entries_per_day: 3
+  min_conviction_buy: 3   # sur 5
+  min_conviction_sell: 4
+  cooldown_days: 3
+  cooldown_days_after_stop: 5
+  time_stop_days: 10
+  breakeven_at_r: 1.0
+  partial_take_at_r: 2.0
+  chandelier_atr: 3.0
+  earnings_blackout_days: 3
+  max_monthly_turnover: 2.0
+  max_spread_bps: 25
+  max_price_drift: 0.02
+  daily_halt_buys: -0.02
+  daily_halt_all: -0.03
+  drawdown_ladder:        # [baisse depuis le plus haut, multiplicateur de taille]
+    - [-0.05, 0.50]
+    - [-0.08, 0.25]
+    - [-0.10, 0.0]
+  kill_drawdown: -0.15    # tout vendre + arrêt jusqu'à intervention humaine
+
+schedule:                 # heure de New York
+  premarket: "08:45"
+  first_cycle: "09:45"
+  last_entry_cycle: "15:15"
+  reduce_only_cycle: "15:45"
+  reconcile: "15:50"
+  eod: "16:15"
+  reflection: "16:30"
+  cycle_minutes: 30
